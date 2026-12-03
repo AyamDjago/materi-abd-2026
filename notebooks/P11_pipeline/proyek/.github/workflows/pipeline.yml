@@ -1,0 +1,41 @@
+name: Pipeline CI/CD
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 1 * * *"        # setiap hari 01:00 UTC = 08:00 WIB
+  workflow_dispatch:            # tombol "Run workflow" manual di tab Actions
+
+jobs:
+  uji:                          # 1) CI, selalu: lint + test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest ruff
+      - run: ruff check .
+      - run: pytest -q
+
+  jalankan:                     # 2) CD, hanya terjadwal/manual, dan hanya jika uji lolos
+    needs: uji
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}       # rahasia: Settings → Secrets and variables → Actions → Secrets
+      HF_DATASET: ${{ vars.HF_DATASET }}      # bukan rahasia: tab Variables, mis. username/transaksi-agregat
+      HF_SPACE: ${{ vars.HF_SPACE }}          # mis. username/dashboard-transaksi
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt huggingface_hub
+      - name: Jalankan pipeline dari nol (mesin CI selalu kosong)
+        run: python src/sumber_data.py && python src/pipeline.py
+      - name: Unggah lapisan agregat ke HuggingFace Datasets
+        run: hf upload "$HF_DATASET" data/agregat agregat --repo-type dataset
+      - name: Rilis dashboard ke HuggingFace Space
+        run: hf upload "$HF_SPACE" dashboard . --repo-type space

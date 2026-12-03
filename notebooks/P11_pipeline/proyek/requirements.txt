@@ -1,0 +1,2 @@
+# Dependensi pipeline. Versi dikunci (pinned) agar laptop, Docker, dan CI memakai versi yang sama.
+duckdb==2.0.0

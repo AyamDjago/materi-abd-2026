@@ -29,9 +29,13 @@ kembali container:
 docker compose up
 ```
 
-> **Catatan (mulai Pertemuan 9):** Dockerfile telah diperbarui dengan paket
-> `lightgbm` dan `joblib`. Jika image sudah pernah dibangun sebelumnya, jalankan
-> ulang dengan `docker compose up --build` agar paket baru terinstal.
+> **Catatan (mulai Pertemuan 9–11):** Dockerfile telah diperbarui dengan paket
+> `lightgbm` dan `joblib` (P9), Pertemuan 10 memakai `streamlit`, dan Pertemuan 11
+> menambah `pytest` dan `ruff`. Setelah `git pull`, perbarui image agar semua paket terinstal:
+>
+> ```bash
+> docker compose up --build --force-recreate
+> ```
 
 ### Menjalankan file Pertemuan 1
 
@@ -90,7 +94,8 @@ bigdata-kuliah/
 ├── notebooks/          ← Taruh notebook di sini
 │   ├── P01_pengantar/
 │   ├── P02_polars/
-│   └── ...
+│   ├── ...
+│   └── P11_pipeline/   ← Notebook + proyek/ (contoh repo pipeline: src, tests, Docker, CI/CD)
 ├── data/               ← Taruh dataset di sini
 │   ├── raw/
 │   └── processed/
@@ -115,6 +120,42 @@ docker compose exec -w /home/jovyan/work/notebooks/P10_streamlit jupyter \
 ```
 
 Buka **http://localhost:8501** di browser, lalu hentikan dengan `Ctrl+C`. Opsi `--server.address 0.0.0.0` wajib agar browser laptop dapat mengakses Streamlit di dalam container.
+
+### Menjalankan Pipeline Pertemuan 11
+
+Kode pipeline Pertemuan 11 dipisah dari notebook, di `notebooks/P11_pipeline/proyek/`. Folder itu disusun seperti repositori sungguhan (`src/`, `tests/`, `Dockerfile`, workflow GitHub Actions, dan `dashboard/` untuk HuggingFace Space) dan punya `README.md` sendiri. Sebelum mulai, perbarui image kelas agar `pytest` dan `ruff` terpasang:
+
+```bash
+docker compose up --build --force-recreate
+```
+
+Ada dua tempat menjalankan perintah, dan keduanya **tidak dapat ditukar**.
+
+**1. Skrip, test, dan dashboard: di dalam container kelas** (terminal JupyterLab: *File → New → Terminal*):
+```bash
+cd ~/work/notebooks/P11_pipeline/proyek
+python src/sumber_data.py                      # buat file sumber CSV harian (Jan–Mar 2025)
+python src/pipeline.py --sampai 2025-01-31     # proses sampai tanggal tertentu
+python src/pipeline.py                         # proses sisanya (hanya yang baru/berubah)
+python -m pytest -q                            # test otomatis
+ruff check .                                   # lint
+streamlit run dashboard/app.py --server.port 8501 --server.address 0.0.0.0
+```
+
+Dari terminal laptop, perintah yang sama dijalankan lewat `docker compose exec`:
+```bash
+docker compose exec -w /home/jovyan/work/notebooks/P11_pipeline/proyek jupyter python src/pipeline.py
+```
+
+**2. Image pipeline: di terminal laptop** (dari folder `bigdata-kuliah`). Perintah `docker` **tidak tersedia di dalam JupyterLab**:
+```bash
+docker build -t pipeline-p11 notebooks/P11_pipeline/proyek
+docker run --rm -v "$(pwd)/notebooks/P11_pipeline/proyek/data:/data" pipeline-p11 --sampai 2025-01-31
+```
+
+Di Windows PowerShell, ganti `$(pwd)` dengan `${PWD}`. Image `pipeline-p11` terpisah dari image JupyterLab kelas: isinya hanya Python, DuckDB, dan folder `src/`, sedangkan data dipasang lewat `-v` saat `docker run`.
+
+**3. GitHub Actions dan HuggingFace.** Workflow `proyek/.github/workflows/pipeline.yml` tidak berjalan di repo kuliah ini, karena GitHub hanya membaca `.github/` di akar repositori. Untuk mencoba alur lengkapnya (test otomatis, pipeline terjadwal, rilis ke HF Datasets dan HF Space), salin `proyek/` menjadi repo sendiri dengan mengikuti `notebooks/P11_pipeline/proyek/README.md`.
 
 ### Troubleshooting
 

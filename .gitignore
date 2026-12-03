@@ -26,5 +26,10 @@
 !docker-compose.yaml
 !.dockerignore
 
+# Proyek contoh P11 (disusun seperti repo sungguhan)
+!notebooks/P11_pipeline/proyek/.github/workflows/*.yml
+!notebooks/P11_pipeline/proyek/**/requirements.txt
+!notebooks/P11_pipeline/proyek/pyproject.toml
+
 # Jangan sertakan checkpoint notebook
 **/.ipynb_checkpoints/**

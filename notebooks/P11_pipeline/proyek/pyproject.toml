@@ -1,0 +1,10 @@
+# Konfigurasi alat pengembangan (bukan dependensi: itu ada di requirements.txt)
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]        # agar tests/ bisa `import pipeline` dari src/
+testpaths = ["tests"]
+
+[tool.ruff]
+src = ["src", "dashboard"]  # modul lokal (pipeline, queries) dikenali sebagai first-party
+line-length = 120
+target-version = "py312"

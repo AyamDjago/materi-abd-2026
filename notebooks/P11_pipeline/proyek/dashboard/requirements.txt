@@ -1,0 +1,4 @@
+# Dependensi dashboard (isi HF Space). Terpisah dari requirements.txt pipeline.
+streamlit==1.68.0
+duckdb==2.0.0
+plotly==7.2.0

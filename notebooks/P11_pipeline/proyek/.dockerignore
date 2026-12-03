@@ -1,0 +1,9 @@
+# Image pipeline hanya butuh requirements.txt dan src/
+data/
+dashboard/
+tests/
+.github/
+.git/
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/

@@ -29,6 +29,12 @@
 # | HuggingFace Spaces | Cloud | Dashboard *live* untuk publik (Tugas 2) |
 #
 # Pola ini sama dengan template Tugas 2: `src/queries.py` + `app.py`.
+#
+# ## Persiapan (sekali, dari terminal laptop di folder `bigdata-kuliah`)
+# ```bash
+# git pull                                     # ambil materi P10
+# docker compose up --build --force-recreate   # perbarui image (streamlit, lightgbm, joblib)
+# ```
 
 # %% [markdown]
 # ---
@@ -51,7 +57,7 @@ try:
     import streamlit as st
     print(f"Versi Streamlit: {st.__version__}")
 except ImportError:
-    print("Streamlit belum terpasang. Rebuild image Docker: docker compose up --build")
+    print("Streamlit belum terpasang. Dari terminal laptop jalankan: docker compose up --build --force-recreate")
 
 # %% [markdown]
 # ---

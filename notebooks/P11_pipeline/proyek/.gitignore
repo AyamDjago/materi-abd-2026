@@ -1,0 +1,16 @@
+# Data dibuat oleh pipeline, tidak di-commit. Yang di-commit adalah skrip pembuatnya.
+data/
+dashboard/data/
+
+# Rahasia lokal (token HF, API key)
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+
+# OS
+.DS_Store

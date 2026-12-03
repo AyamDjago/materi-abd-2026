@@ -61,6 +61,13 @@ RUN pip install --no-cache-dir \
     ipywidgets
 
 # ===================================
+# Testing & linting pipeline (Pertemuan 11)
+# ===================================
+RUN pip install --no-cache-dir \
+    pytest \
+    ruff
+
+# ===================================
 # Switch back to notebook user
 # ===================================
 USER ${NB_UID}
